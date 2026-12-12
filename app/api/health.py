@@ -59,6 +59,7 @@ class HealthModel(BaseModel):
     - 9-10: Reserved
     """
     status_code: int
+    status_message: str
     """
     Format is %d.%h.%m.%s.%m
     """
@@ -106,9 +107,12 @@ def health(
         )
     )
 
+    status_code, status_message = _get_error_status(auth_token_status, last_success, last_failure)
+
     return HealthModel(
         status="UP",
-        status_code=_get_error_status_code(auth_token_status, last_success, last_failure),
+        status_code=status_code,
+        status_message=status_message,
         uptime=uptime,
         checks=ChecksModel(
             auth_token=auth_token_status,
@@ -124,54 +128,42 @@ def health(
     )
 
 
-def _get_error_status_code(
+def _get_error_status(
     auth_token_status: str,
     last_success_message: LastSuccessMessage | None,
     last_failure_message: LastFailureMessage | None,
-) -> int:
+) -> tuple[int, str]:
     """
-    Determine numeric status code (1-10) based on last failure.
+    Determine numeric status code (1-10) and human-readable message based on last failure.
 
     Failures newer than `FAILURE_EXPIRATION_SECONDS` are ignored for status code calculation (give ViCare time to recover).
     Only persistent failures older than that affect the status code.
-
-    Status codes:
-    - 1: Online (no failures or failures newer than `FAILURE_EXPIRATION_SECONDS` minutes)
-    - 2: Invalid authentication token
-    - 3: Authentication Error (401)
-    - 4: Rate Limit Error (429)
-    - 5: Invalid Configuration Error (424)
-    - 6: Not Supported/Invalid Data/Command Error (405)
-    - 7: Internal Server Error (500)
-    - 8: Uncategorized Error
-    - 9: Service Unavailable Error (503)
-    - 10: Reserved for future error types
     """
     if auth_token_status == "invalid":
-        return 2
+        return 2, "invalid authentication token"
     if not last_success_message:
-        return 8
+        return 8, "uncategorized error"
     if not last_failure_message:
-        return 1
+        return 1, "online"
 
     success_age = time.time() - last_success_message["timestamp"]
     failure_age = time.time() - last_failure_message["timestamp"]
 
     if success_age < failure_age or failure_age < FAILURE_EXPIRATION_SECONDS:
-        return 1
+        return 1, "online"
 
     failure_status_code = last_failure_message["status_code"]
     if failure_status_code == status.HTTP_401_UNAUTHORIZED:
-        return 3
+        return 3, "authentication error (401)"
     elif failure_status_code == status.HTTP_429_TOO_MANY_REQUESTS:
-        return 4
+        return 4, "rate limit error (429)"
     elif failure_status_code == status.HTTP_424_FAILED_DEPENDENCY:
-        return 5
+        return 5, "invalid configuration error (424)"
     elif failure_status_code == status.HTTP_405_METHOD_NOT_ALLOWED:
-        return 6
+        return 6, "not supported/invalid data/command error (405)"
     elif failure_status_code == status.HTTP_500_INTERNAL_SERVER_ERROR:
-        return 7
+        return 7, "internal server error (500)"
     elif failure_status_code == status.HTTP_503_SERVICE_UNAVAILABLE:
-        return 9
+        return 9, "service unavailable error (503)"
     else:
-        return 8
+        return 8, "uncategorized error"
