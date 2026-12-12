@@ -1,5 +1,6 @@
 import os
 import tempfile
+from collections.abc import Iterator
 from ipaddress import IPv4Address
 from pathlib import Path
 
@@ -9,7 +10,7 @@ from app.settings import Settings
 
 
 @pytest.fixture
-def change_test_dir(request) -> None:
+def change_test_dir(request) -> Iterator[None]:
     temp_dir = tempfile.TemporaryDirectory(prefix="test_env")
     os.chdir(temp_dir.name)
     yield

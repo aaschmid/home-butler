@@ -1,4 +1,3 @@
-from collections import namedtuple
 from collections.abc import Sequence
 from typing import NamedTuple
 from unittest.mock import AsyncMock, MagicMock
@@ -6,7 +5,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from _pytest.fixtures import SubRequest
 from fastapi import FastAPI
-from PyViCare import PyViCare
+from PyViCare.PyViCare import PyViCare
 
 from app.appletv import AppleTvClient
 from app.dependencies import (
@@ -19,7 +18,7 @@ from app.request_tracking import RequestTracker
 from app.settings import Settings
 
 
-def check_args(args) -> (FastAPI, dict):
+def check_args(args) -> tuple[FastAPI, dict]:
     assert type(args) is FastAPI or (
         len(args) > 0 and type(args[0]) is FastAPI
     ), "First or only argument of `dependency_mocker` must be `app: FastAPI`"
@@ -47,7 +46,7 @@ class DependencyMocker(NamedTuple):
 def dependency_mocker(request: SubRequest) -> DependencyMocker:
     app, setting_values = check_args(request.param)
 
-    settings = {
+    settings_dict = {
         "email": "test@example.com",
         "password": "password",
         "client_id": "test_client",
@@ -56,7 +55,8 @@ def dependency_mocker(request: SubRequest) -> DependencyMocker:
         "appletv_companion_credentials": "test-credentials",
         **setting_values,
     }
-    settings: Settings = namedtuple("Settings", settings.keys())(*settings.values())
+    # `_env_file=None` keeps the test hermetic: no real .env is read, values come only from the dict.
+    settings = Settings(_env_file=None, **settings_dict)
     app.dependency_overrides[get_settings] = lambda: settings
 
     vicare: PyViCare = MagicMock()
@@ -80,7 +80,7 @@ def request_tracker() -> RequestTracker:
 
 def record_requests(
     tracker: RequestTracker,
-    requests: Sequence[tuple[str, int] | tuple[str, int, str | None]],
+    requests: Sequence[tuple[str, int] | tuple[str, int, str]],
 ) -> None:
     """Helper function to record multiple requests in a readable way.
 
@@ -101,7 +101,7 @@ def record_requests(
     for request_tuple in requests:
         if len(request_tuple) == 2:
             endpoint, status_code = request_tuple
-            tracker.record_request(endpoint, status_code, "None")
+            tracker.record_request(endpoint, status_code, "n/a")
         else:
             endpoint, status_code, message = request_tuple
             tracker.record_request(endpoint, status_code, message)
