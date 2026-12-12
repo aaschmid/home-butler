@@ -134,17 +134,16 @@ def _get_error_status(
     last_failure_message: LastFailureMessage | None,
 ) -> tuple[int, str]:
     """
-    Determine numeric status code (1-10) and human-readable message based on last failure.
-
+    Determine numeric status code (1-10) and human-readable message based on tracked history.
     Failures newer than `FAILURE_EXPIRATION_SECONDS` are ignored for status code calculation (give ViCare time to recover).
     Only persistent failures older than that affect the status code.
     """
     if auth_token_status == "invalid":
         return 2, "invalid authentication token"
-    if not last_success_message:
-        return 8, "uncategorized error"
     if not last_failure_message:
         return 1, "online"
+    if not last_success_message:
+        return 8, "uncategorized error"
 
     success_age = time.time() - last_success_message["timestamp"]
     failure_age = time.time() - last_failure_message["timestamp"]

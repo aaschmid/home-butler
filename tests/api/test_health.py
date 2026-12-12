@@ -92,6 +92,17 @@ def test_health_checks_for_expired(dependency_mocker):
 
 
 @pytest.mark.parametrize("dependency_mocker", [app], indirect=True)
+def test_health_after_start_without_error_or_success_reports_online(dependency_mocker, request_tracker):
+    response = client.get(ROUTE_PREFIX_HEALTH)
+
+    assert response.status_code == status.HTTP_200_OK
+    res = HealthModel(**response.json())
+    assert res.status_code == 1
+    assert res.status_message == "online"
+    assert res.requests.last_success_message is None
+
+
+@pytest.mark.parametrize("dependency_mocker", [app], indirect=True)
 def test_health_status_code_auth_token_error(dependency_mocker, request_tracker):
     dependency_mocker.vicare.oauth_manager.oauth_session.token = None
 
@@ -342,7 +353,7 @@ def test_health_status_code_no_recent_success_shows_persistent_error(dependency_
 
 
 @pytest.mark.parametrize("dependency_mocker", [app], indirect=True)
-def test_health_last_success_is_none_when_no_successes(dependency_mocker, request_tracker):
+def test_health_failure_without_any_success_is_failure(dependency_mocker, request_tracker):
     dependency_mocker.vicare.oauth_manager.oauth_session.token.is_expired = Mock(return_value=False)
 
     record_requests(request_tracker, [("/test/endpoint", status.HTTP_500_INTERNAL_SERVER_ERROR)])
