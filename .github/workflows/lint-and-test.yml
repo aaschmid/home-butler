@@ -29,11 +29,11 @@ jobs:
 
       # Lint
       - name: Run black
-        run: uv run black --check app/ tests/
+        run: uv run black --check app/ scripts/ tests/
       - name: Run isort
-        run: uv run isort --check --diff app/ tests/
+        run: uv run isort --check --diff app/ scripts/ tests/
       - name: Run ruff
-        run: uv run ruff check app/ tests/
+        run: uv run ruff check app/ scripts/ tests/
       - name: Run pyrefly
         run: uv run pyrefly check
 
