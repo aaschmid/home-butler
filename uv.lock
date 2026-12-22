@@ -974,16 +974,16 @@ wheels = [
 
 [[package]]
 name = "pyvicare"
-version = "2.68.0"
+version = "2.70.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "authlib" },
     { name = "deprecated" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fb/1a/177976123b86dbcda5c607cdaffaf548c403126b2c9b263ff7f771e77ba3/pyvicare-2.68.0.tar.gz", hash = "sha256:adab0b64bddc092812de52836e2c3958b406ebe3ada613cf1cefdc1c8d42052e", size = 46777, upload-time = "2026-12-04T08:10:15.214Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e2/e6/11d594e8c14c52bc57ee0b6fe3365d8a4ad3947eaaa0d397c9f3c9b36e0b/pyvicare-2.70.0.tar.gz", hash = "sha256:09bee3f16fc6c0e4a0a47c410f851483313059b2646a4c34e3f6829c4e3a81c4", size = 48818, upload-time = "2026-12-17T13:24:47.627Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/bb/48/3d9612c19cf1b382b1f9b092a2669be3cd872438267fe715441be9fec2a6/pyvicare-2.68.0-py3-none-any.whl", hash = "sha256:c1c5e83dc4b5cd714d5873344084cd62fb370dc74bcc3f048eb72f08e19d9b6d", size = 57937, upload-time = "2026-12-04T08:10:14.145Z" },
+    { url = "https://files.pythonhosted.org/packages/74/ad/c78c18348d095325333d926af764b049936fdbdf60ca394e292572b48776/pyvicare-2.70.0-py3-none-any.whl", hash = "sha256:393fb03c419f7360f8b2eea4ce9ed6abda180792c4efba86fe9fa9485d4923e9", size = 60294, upload-time = "2026-12-17T13:24:46.512Z" },
 ]
 
 [[package]]
