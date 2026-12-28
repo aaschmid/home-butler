@@ -113,6 +113,14 @@ Required in `.env`:
 - `APPLETV_COMPANION_IDENTIFIER` -Apple TV companion identifier
 - `APPLETV_COMPANION_CREDENTIALS` - Apple TV companion credentials
 
+Optional and used at uvicorn startup (not part of `Settings`):
+- `APP_PORT` used in `start.sh` and defaults to `443`.
+- `SSL_CERTFILE` - path to TLS certificate file for enabling HTTPS
+- `SSL_KEYFILE` - path to TLS private key file for enabling HTTPS
+
+`SSL_CERTFILE`/`SSL_KEYFILE` must be plain environment variables (e.g. `docker run -e ...`):
+putting them in `.env` breaks `Settings` (extra keys forbidden) and is not read by `start.sh`.
+
 ## Special hints
 
 Pairing with AppleTV is currently manually

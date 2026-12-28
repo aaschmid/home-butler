@@ -2,13 +2,18 @@
 
 import json
 import os
+import ssl
 import sys
 import urllib.request
 
-port = os.environ.get("APP_PORT", "80")
+port = os.environ.get("APP_PORT", "443")
+
+scheme = "https" if os.environ.get("SSL_CERTFILE") and os.environ.get("SSL_KEYFILE") else "http"
+# Certificates are often self-signed/internally issued; skip verification for the local health endpoint
+context = ssl._create_unverified_context() if scheme == "https" else None
 
 try:
-    with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=5) as response:
+    with urllib.request.urlopen(f"{scheme}://127.0.0.1:{port}/health", timeout=5, context=context) as response:
         body = json.load(response)
         status_code = body["status_code"]
         status_message = body["status_message"]

@@ -1,19 +1,24 @@
 # Settings
 
 Can be either set via environment variable or `.env` file.
-For more information how to get these values, see
-[PyViCare](https://github.com/somm15/PyViCare#prerequisites).
+
+[PyViCare](https://github.com/somm15/PyViCare#prerequisites) requires these variables:
 
 * `CLIENT_ID`
 * `EMAIL`
 * `PASSWORD`
 
-In addition, we added more value for further usecases.
-
 To reach and check status of Apple TV:
 * `APPLETV_HOST`
 * `APPLETV_COMPANION_IDENTIFIER`
 * `APPLETV_COMPANION_CREDENTIALS`
+
+To run with TLS (optional, both required together), set the following as environment
+variables,  not in the `.env` file, since they are consumed by the start script and uvicorn, not by the application:
+* `SSL_CERTFILE` - path to the TLS certificate file (inside the container)
+* `SSL_KEYFILE` - path to the TLS private key file (inside the container)
+
+Applications `start.sh` defaults to port `443`. It is overridable via `APP_PORT`.
 
 # Pairing AppleTV
 
