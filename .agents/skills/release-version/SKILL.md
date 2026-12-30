@@ -27,7 +27,16 @@ Use [semantic versioning](https://semver.org/).
 - [ ] Compute new version and confirm with user
 - [ ] If the release changes the Python version (`requires-python`), update dependent tool config in the same release commit — e.g. ruff `target-version` in `pyproject.toml` (observed 2026-11-25: stale `py312` after a 3.15 bump)
 - [ ] Update `version = "X.Y.Z"` in `pyproject.toml`
-- [ ] Run `uv sync --all-extras --dev` to sync lockfile (in network-restricted environments, `uv sync --locked --offline` from a warm cache is a valid fallback — a pure version bump needs no registry access, observed 2026-11-25)
+- [ ] Update the `home-butler` package's `version` line in `uv.lock` to the same value (a pure
+      version bump only needs this one line; a real dependency change requires a full `uv lock`)
+- [ ] Run `uv sync --locked --all-extras --dev` to install and verify. In network-restricted
+      environments, `uv sync --locked --offline` from a warm cache is a valid fallback
+      (observed 2026-11-25). If sync fails AND the offline variant is not sufficient (e.g.
+      cache too cold, or `uv lock --offline` would downgrade dependencies to stale cached
+      versions — observed 2026-12-30), **stop and ask the user to run the sync on a
+      networked machine** instead of improvising (hand-editing the lockfile beyond the
+      version line, partial syncs, etc.). Also tell the user: if their sync modifies the
+      lockfile, the release commit must be amended and the tag re-created.
 - [ ] Stage and commit: `git add pyproject.toml uv.lock && git commit -m "Next version X.Y.Z"`
 - [ ] Create tag: `git tag vX.Y.Z`
 - [ ] Inform user that commit + tag are ready (do NOT push unless asked)
