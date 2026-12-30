@@ -13,12 +13,42 @@ To reach and check status of Apple TV:
 * `APPLETV_COMPANION_IDENTIFIER`
 * `APPLETV_COMPANION_CREDENTIALS`
 
-To run with TLS (optional, both required together), set the following as environment
-variables,  not in the `.env` file, since they are consumed by the start script and uvicorn, not by the application:
+To run with TLS (optional, both required together) or change application port, set
+the following as environment variables, read by `start.sh`.
+* `APP_PORT` - application listen port (defaults to `443`)
 * `SSL_CERTFILE` - path to the TLS certificate file (inside the container)
 * `SSL_KEYFILE` - path to the TLS private key file (inside the container)
 
-Applications `start.sh` defaults to port `443`. It is overridable via `APP_PORT`.
+In a container they may be passed explicitly (e.g. `docker run -e ...`). Alternatively,
+`start.sh` sources an env file (`KEY=value` lines), whose values take precedence over
+`-e` variables. By default it is expected at `/run/secrets/home-butler.env`, or skip the
+file entirely by injecting variables with `docker run --env-file ...` (which takes values
+literally, unlike the shell-sourced file below).
+
+Note: `/run/secrets/home-butler.env` is shell-sourced and therefore follows its
+quotation, escaping and comment rules. Container env files behave different, see
+[docs](https://docs.docker.com/reference/compose-file/container-spec/#env_file-format).
+
+## Container Example
+
+```sh
+docker run \
+  -v /shared/certs:/run/secrets/certs:ro \
+  -v ./home-butler.env:/run/secrets/home-butler.env:ro \
+  ghcr.io/aaschmid/home-butler
+```
+
+with the cert paths inside the env file:
+
+```
+SSL_CERTFILE=/run/secrets/certs/cert.pem
+SSL_KEYFILE=/run/secrets/certs/key.pem
+
+CLIENT_ID=X
+EMAIL=Y
+...
+APPLETV_COMPANION_CREDENTIALS=Z
+```
 
 # Pairing AppleTV
 

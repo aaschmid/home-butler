@@ -118,8 +118,10 @@ Optional and used at uvicorn startup (not part of `Settings`):
 - `SSL_CERTFILE` - path to TLS certificate file for enabling HTTPS
 - `SSL_KEYFILE` - path to TLS private key file for enabling HTTPS
 
-`SSL_CERTFILE`/`SSL_KEYFILE` must be plain environment variables (e.g. `docker run -e ...`):
-putting them in `.env` breaks `Settings` (extra keys forbidden) and is not read by `start.sh`.
+These may be plain environment variables (`docker run -e ...` or `--env-file`) or lines in
+an env file mounted at `/run/secrets/home-butler.env`, which `start.sh` sources at startup
+if present (its values override `-e` variables). Putting `SSL_CERTFILE`/`SSL_KEYFILE` in
+the app-level `.env` (read by `Settings`) breaks it: extra keys are forbidden.
 
 ## Special hints
 
