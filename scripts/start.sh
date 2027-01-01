@@ -17,4 +17,4 @@ if [ -n "${SSL_CERTFILE}" ] && [ -n "${SSL_KEYFILE}" ]; then
   CERT_ARGS="--ssl-certfile ${SSL_CERTFILE} --ssl-keyfile ${SSL_KEYFILE}"
 fi
 
-exec /app/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port "${APP_PORT:-443}" --workers 2 ${CERT_ARGS} --log-config log-config.json
+exec /app/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port "${APP_PORT:-443}" --workers 2 ${CERT_ARGS} --timeout-graceful-shutdown 5 --log-config log-config.json

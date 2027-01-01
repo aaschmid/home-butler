@@ -82,3 +82,9 @@ unreachable the endpoint responds with `503`.
 The container exits with status `143` on `docker stop`. This is expected: `143 = 128 + SIGTERM`,
 and uvicorn re-raises the SIGTERM it caught after completing its graceful shutdown, so the exit
 code reflects the stop signal — not a crash. No action needed.
+
+On RouterOS the container may instead exit with `signal 9` when stopped: RouterOS sends the
+stop signal, waits its `stop-time` (default 10s) and then kills the container. Shutdown is
+therefore bounded hard: uvicorn's `--timeout-graceful-shutdown 5` caps in-flight requests and
+`AppleTvClient.close()` gives the AppleTV teardown at most 3s. If stops still get killed, raise
+the container's `stop-time` above ~8s.

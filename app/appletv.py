@@ -25,6 +25,7 @@ __all__ = ["AppleTvClient", "SystemStatus"]
 
 CONNECT_TIMEOUT = 2.0
 FETCH_TIMEOUT = 3.0
+CLOSE_TIMEOUT = 3.0
 PORT_START = 49152
 PORT_END = PORT_START + 49
 SCAN_COOLDOWN = 60.0
@@ -66,8 +67,15 @@ class AppleTvClient:
             return None
 
     async def close(self) -> None:
+        """Close the connection, bounded so shutdown cannot hang on a stalled AppleTV link."""
         async with self._lock:
-            await self._close()
+            try:
+                async with asyncio.timeout(CLOSE_TIMEOUT):
+                    await self._close()
+            except TimeoutError:
+                logger.info("AppleTV connection close timed out; discarding connection reference")
+                self._atv = None
+                self._port = None
 
     async def _close(self) -> None:
         if self._atv is not None:
